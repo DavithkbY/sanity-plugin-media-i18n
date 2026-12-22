@@ -1,6 +1,6 @@
 import {ThemeColorSchemeKey} from '@sanity/ui'
 import {MouseEvent} from 'react'
-import styled, {css} from 'styled-components'
+import {css, styled} from 'styled-components'
 import {getSchemeColor} from '../../utils/getSchemeColor'
 
 type Props = {

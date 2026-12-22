@@ -1,4 +1,4 @@
-> This is a **Sanity Studio v3** plugin.
+> This is a **Sanity Studio v6 and v7** plugin.
 
 ## Installation
 
@@ -6,9 +6,9 @@
 npm install sanity-plugin-media-i18n
 ```
 
-# Sanity Media (for Sanity Studio v3)
+# Sanity Media (for Sanity Studio v6 and v7)
 
-> This plugin is for **Sanity Studio v3**.  
+> This plugin is for **Sanity Studio v6 and v7**.  
 > The Sanity Studio v2 version of this plugin is no longer maintained, but still accessible on the [v2 branch](https://github.com/sanity-io/sanity-plugin-media-i18n/tree/studio-v2).
 
 > **This plugin is a fork of the original media plugin but with support for i18n tags,titles and descriptions**.  
@@ -52,7 +52,7 @@ Use it standalone as a browser, or optionally hook it up as a [custom asset sour
 - Built with the same [UI components Sanity uses](https://www.sanity.io/ui) under the hood
 - Fully responsive and mobile friendly
 
-## Install (Sanity Studio v3)
+## Install (Sanity Studio v6 and v7)
 
 In your Sanity project folder:
 

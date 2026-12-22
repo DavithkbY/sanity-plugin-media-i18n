@@ -1,7 +1,8 @@
 import type {SanityDocument} from '@sanity/client'
 import {Box, Button, Card, Stack, Text} from '@sanity/ui'
 import React from 'react'
-import {Preview, SchemaType, useSchema} from 'sanity'
+import {SchemaType, useSchema} from 'sanity'
+import {Preview} from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy'
 import {useIntentLink} from 'sanity/router'
 
 type Props = {

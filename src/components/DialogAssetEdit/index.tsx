@@ -6,7 +6,7 @@ import groq from 'groq'
 import React, {ReactNode, useCallback, useEffect, useRef, useState} from 'react'
 import {SubmitHandler, useForm} from 'react-hook-form'
 import {useDispatch} from 'react-redux'
-import {SanityDocument, useColorSchemeValue, useDocumentStore, WithReferringDocuments} from 'sanity'
+import {SanityDocument, useColorSchemeValue, useReferringDocuments} from 'sanity'
 import {assetFormSchema} from '../../formSchema'
 import useTypedSelector from '../../hooks/useTypedSelector'
 import useVersionedClient from '../../hooks/useVersionedClient'
@@ -34,6 +34,9 @@ type Props = {
   dialog: DialogAssetEditProps
 }
 
+// An empty field list returns the full referring documents, not just `_id` and `_type`
+const REFERRING_DOCUMENT_FIELDS: [] = []
+
 const DialogAssetEdit = (props: Props) => {
   const {
     children,
@@ -44,8 +47,6 @@ const DialogAssetEdit = (props: Props) => {
 
   const client = useVersionedClient()
   const scheme = useColorSchemeValue()
-
-  const documentStore = useDocumentStore()
 
   const dispatch = useDispatch()
   const assetItem = useTypedSelector(state => selectAssetById(state, String(assetId))) // TODO: check casting
@@ -117,6 +118,12 @@ const DialogAssetEdit = (props: Props) => {
   })
 
   const formUpdating = !assetItem || assetItem?.updating
+
+  const {isLoading: referencesLoading, referringDocuments} = useReferringDocuments(
+    currentAsset?._id ?? '',
+    REFERRING_DOCUMENT_FIELDS
+  )
+  const uniqueDocuments = getUniqueDocuments(referringDocuments)
 
   const handleClose = useCallback(() => {
     dispatch(dialogActions.remove({id}))
@@ -312,131 +319,119 @@ const DialogAssetEdit = (props: Props) => {
       */}
       <Flex direction={['column-reverse', 'column-reverse', 'row-reverse']}>
         <Box flex={1} marginTop={[5, 5, 0]} padding={4}>
-          <WithReferringDocuments documentStore={documentStore} id={currentAsset._id}>
-            {({isLoading, referringDocuments}) => {
-              const uniqueReferringDocuments = getUniqueDocuments(referringDocuments)
+          {/* Tabs */}
+          <TabList space={2}>{defaultTabs(referencesLoading, referringDocuments)}</TabList>
+
+          {/* Form fields */}
+          <Box as="form" marginTop={4} onSubmit={handleSubmit(onSubmit)}>
+            {/* Deleted notification */}
+            {!assetItem && (
+              <Card marginBottom={3} padding={3} radius={2} shadow={1} tone="critical">
+                <Text size={1}>This file cannot be found – it may have been deleted.</Text>
+              </Card>
+            )}
+
+            {/* Hidden button to enable enter key submissions */}
+            <button style={{display: 'none'}} tabIndex={-1} type="submit" />
+
+            {locales.map(locale => {
               return (
-                <>
-                  {/* Tabs */}
-                  <TabList space={2}>{defaultTabs(isLoading, referringDocuments)}</TabList>
-
-                  {/* Form fields */}
-                  <Box as="form" marginTop={4} onSubmit={handleSubmit(onSubmit)}>
-                    {/* Deleted notification */}
-                    {!assetItem && (
-                      <Card marginBottom={3} padding={3} radius={2} shadow={1} tone="critical">
-                        <Text size={1}>This file cannot be found – it may have been deleted.</Text>
-                      </Card>
-                    )}
-
-                    {/* Hidden button to enable enter key submissions */}
-                    <button style={{display: 'none'}} tabIndex={-1} type="submit" />
-
-                    {locales.map(locale => {
-                      return (
-                        <TabPanel
-                          key={`tabpanel-${locale.id}`}
-                          aria-labelledby={`${locale.name} Settings`}
-                          id={`locale-tab-${locale.id}`}
-                          hidden={tabSection !== `locale-tab-${locale.id}`}
-                        >
-                          {/* Title */}
-                          <FormFieldInputText
-                            {...register(`titles.${locale.id}`)}
-                            disabled={formUpdating}
-                            error={errors?.titles?.message?.message}
-                            label="Title"
-                            name={`titles.${locale.id}`}
-                            value={currentAsset?.titles?.[locale.id]}
-                          />
-                          {/* Description */}
-                          <FormFieldInputTextarea
-                            {...register(`descriptions.${locale.id}`)}
-                            disabled={formUpdating}
-                            error={errors?.descriptions?.message?.message}
-                            label="Description"
-                            name={`descriptions.${locale.id}`}
-                            rows={5}
-                            value={currentAsset?.descriptions?.[locale.id]}
-                          />
-                          {/* Alt text */}
-                          <FormFieldInputText
-                            {...register(`altTexts.${locale.id}`)}
-                            name={`altTexts.${locale.id}`}
-                            disabled={formUpdating}
-                            label="Alt Text"
-                            error={errors?.altTexts?.message?.message}
-                            value={currentAsset?.altTexts?.[locale.id]}
-                          />
-                        </TabPanel>
-                      )
-                    })}
-
-                    {/* Panel: details */}
-                    <TabPanel
-                      aria-labelledby="details"
-                      hidden={tabSection !== 'details'}
-                      id="details-panel"
-                    >
-                      <Stack space={3}>
-                        {/* Tags */}
-                        <FormFieldInputTags
-                          control={control}
-                          disabled={formUpdating}
-                          error={errors?.opt?.media?.tags?.message}
-                          label="Tags"
-                          name="opt.media.tags"
-                          onCreateTag={handleCreateTag}
-                          options={allTagOptions}
-                          placeholder="Select or create..."
-                          value={assetTagOptions}
-                        />
-                        {/* Filename */}
-                        <FormFieldInputText
-                          {...register('originalFilename')}
-                          disabled={formUpdating}
-                          error={errors?.originalFilename?.message}
-                          label="Filename"
-                          name="originalFilename"
-                          value={currentAsset?.originalFilename}
-                        />
-                        {/* CreditLine */}
-                        {creditLine?.enabled && (
-                          <FormFieldInputText
-                            {...register('creditLine')}
-                            error={errors?.creditLine?.message}
-                            label="Credit"
-                            name="creditLine"
-                            value={currentAsset?.creditLine}
-                            disabled={
-                              formUpdating ||
-                              creditLine?.excludeSources?.includes(currentAsset?.source?.name)
-                            }
-                          />
-                        )}
-                      </Stack>
-                    </TabPanel>
-
-                    {/* Panel: References */}
-                    <TabPanel
-                      aria-labelledby="references"
-                      hidden={tabSection !== 'references'}
-                      id="references-panel"
-                    >
-                      <Box marginTop={5}>
-                        {assetItem?.asset && (
-                          <DocumentList
-                            documents={uniqueReferringDocuments}
-                            isLoading={isLoading}
-                          />
-                        )}
-                      </Box>
-                    </TabPanel>
-                  </Box>
-                </>
+                <TabPanel
+                  key={`tabpanel-${locale.id}`}
+                  aria-labelledby={`${locale.name} Settings`}
+                  id={`locale-tab-${locale.id}`}
+                  hidden={tabSection !== `locale-tab-${locale.id}`}
+                >
+                  {/* Title */}
+                  <FormFieldInputText
+                    {...register(`titles.${locale.id}`)}
+                    disabled={formUpdating}
+                    error={errors?.titles?.message?.message}
+                    label="Title"
+                    name={`titles.${locale.id}`}
+                    value={currentAsset?.titles?.[locale.id]}
+                  />
+                  {/* Description */}
+                  <FormFieldInputTextarea
+                    {...register(`descriptions.${locale.id}`)}
+                    disabled={formUpdating}
+                    error={errors?.descriptions?.message?.message}
+                    label="Description"
+                    name={`descriptions.${locale.id}`}
+                    rows={5}
+                    value={currentAsset?.descriptions?.[locale.id]}
+                  />
+                  {/* Alt text */}
+                  <FormFieldInputText
+                    {...register(`altTexts.${locale.id}`)}
+                    name={`altTexts.${locale.id}`}
+                    disabled={formUpdating}
+                    label="Alt Text"
+                    error={errors?.altTexts?.message?.message}
+                    value={currentAsset?.altTexts?.[locale.id]}
+                  />
+                </TabPanel>
               )
-            }}
-          </WithReferringDocuments>
+            })}
+
+            {/* Panel: details */}
+            <TabPanel
+              aria-labelledby="details"
+              hidden={tabSection !== 'details'}
+              id="details-panel"
+            >
+              <Stack space={3}>
+                {/* Tags */}
+                <FormFieldInputTags
+                  control={control}
+                  disabled={formUpdating}
+                  error={errors?.opt?.media?.tags?.message}
+                  label="Tags"
+                  name="opt.media.tags"
+                  onCreateTag={handleCreateTag}
+                  options={allTagOptions}
+                  placeholder="Select or create..."
+                  value={assetTagOptions}
+                />
+                {/* Filename */}
+                <FormFieldInputText
+                  {...register('originalFilename')}
+                  disabled={formUpdating}
+                  error={errors?.originalFilename?.message}
+                  label="Filename"
+                  name="originalFilename"
+                  value={currentAsset?.originalFilename}
+                />
+                {/* CreditLine */}
+                {creditLine?.enabled && (
+                  <FormFieldInputText
+                    {...register('creditLine')}
+                    error={errors?.creditLine?.message}
+                    label="Credit"
+                    name="creditLine"
+                    value={currentAsset?.creditLine}
+                    disabled={
+                      formUpdating ||
+                      creditLine?.excludeSources?.includes(currentAsset?.source?.name)
+                    }
+                  />
+                )}
+              </Stack>
+            </TabPanel>
+
+            {/* Panel: References */}
+            <TabPanel
+              aria-labelledby="references"
+              hidden={tabSection !== 'references'}
+              id="references-panel"
+            >
+              <Box marginTop={5}>
+                {assetItem?.asset && (
+                  <DocumentList documents={uniqueDocuments} isLoading={referencesLoading} />
+                )}
+              </Box>
+            </TabPanel>
+          </Box>
         </Box>
 
         <Box flex={1} padding={4}>

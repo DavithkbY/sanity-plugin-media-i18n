@@ -2,7 +2,7 @@ import {Box, Flex, Theme} from '@sanity/ui'
 import React, {MouseEvent} from 'react'
 import {defaultStyles, FileIcon as ReactFileIcon} from 'react-file-icon'
 import type {DefaultExtensionType} from 'react-file-icon'
-import styled, {css} from 'styled-components'
+import {css, styled} from 'styled-components'
 
 type Props = {
   extension?: string
