@@ -15,8 +15,8 @@ import formatRelative from 'date-fns/formatRelative'
 import filesize from 'filesize'
 import React, {memo, MouseEvent, RefObject, useCallback, useEffect, useRef, useState} from 'react'
 import {useDispatch} from 'react-redux'
-import {WithReferringDocuments, useColorSchemeValue} from 'sanity'
-import styled, {css} from 'styled-components'
+import {useColorSchemeValue, useReferringDocuments} from 'sanity'
+import {css, styled} from 'styled-components'
 import {GRID_TEMPLATE_COLUMNS} from '../../constants'
 import {useAssetSourceActions} from '../../contexts/AssetSourceDispatchContext'
 import useKeyPress from '../../hooks/useKeyPress'
@@ -37,6 +37,15 @@ const REFERENCE_COUNT_VISIBILITY_DELAY = 750
 type Props = {
   id: string
   selected: boolean
+}
+
+// An empty field list returns the full referring documents, not just `_id` and `_type`
+const REFERRING_DOCUMENT_FIELDS: [] = []
+
+const ReferenceCount = ({id}: {id: string}) => {
+  const {isLoading, referringDocuments} = useReferringDocuments(id, REFERRING_DOCUMENT_FIELDS)
+  const uniqueDocuments = getUniqueDocuments(referringDocuments)
+  return isLoading ? <>-</> : <>{Array.isArray(uniqueDocuments) ? uniqueDocuments.length : 0}</>
 }
 
 const ContainerGrid = styled(Grid)(
@@ -95,7 +104,7 @@ const TableRowAsset = (props: Props) => {
   const shiftPressed: RefObject<boolean> = useKeyPress('shift')
 
   const [referenceCountVisible, setReferenceCountVisible] = useState(false)
-  const refCountVisibleTimeout = useRef<ReturnType<typeof window.setTimeout>>()
+  const refCountVisibleTimeout = useRef<ReturnType<typeof window.setTimeout>>(undefined)
 
   const dispatch = useDispatch()
   const lastPicked = useTypedSelector(state => state.assets.lastPicked)
@@ -360,20 +369,7 @@ const TableRowAsset = (props: Props) => {
         }}
       >
         <Text muted size={1} style={{lineHeight: '2em'}} textOverflow="ellipsis">
-          {referenceCountVisible ? (
-            <WithReferringDocuments id={id}>
-              {({isLoading, referringDocuments}) => {
-                const uniqueDocuments = getUniqueDocuments(referringDocuments)
-                return isLoading ? (
-                  <>-</>
-                ) : (
-                  <>{Array.isArray(uniqueDocuments) ? uniqueDocuments.length : 0}</>
-                )
-              }}
-            </WithReferringDocuments>
-          ) : (
-            <>-</>
-          )}
+          {referenceCountVisible ? <ReferenceCount id={id} /> : <>-</>}
         </Text>
       </Box>
 

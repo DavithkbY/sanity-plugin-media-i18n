@@ -1,7 +1,7 @@
 {
   "name": "@amexiogroup/sanity-plugin-media-i18n",
   "version": "2.3.7",
-  "description": "This version of `sanity-plugin-media` is for Sanity Studio V3. This version supports i18n fields",
+  "description": "This version of `sanity-plugin-media` is for Sanity Studio v6 and v7. This version supports i18n fields",
   "keywords": [
     "sanity",
     "cms",
@@ -22,52 +22,41 @@
   },
   "license": "MIT",
   "author": "Davit Hakobyan",
+  "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
       "source": "./src/index.ts",
-      "require": "./dist/index.js",
-      "node": {
-        "module": "./dist/index.esm.js",
-        "import": "./dist/index.cjs.mjs"
-      },
-      "import": "./dist/index.esm.js",
-      "default": "./dist/index.esm.js"
+      "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.esm.js",
-  "source": "./src/index.ts",
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "sanity.json",
-    "src",
-    "v2-incompatible.js"
+    "src"
   ],
   "scripts": {
-    "build": "run-s clean && plugin-kit verify-package --silent && pkg-utils build --strict && pkg-utils --strict",
+    "build": "plugin-kit verify-package --silent && pkg-utils build --strict --check --clean",
     "clean": "rimraf dist",
     "dev": "npm run watch",
     "format": "prettier --write --cache --ignore-unknown .",
     "link-watch": "plugin-kit link-watch",
     "lint": "eslint .",
     "prepare": "husky install",
-    "prepublishOnly": "run-s build",
+    "prepublishOnly": "npm run build",
     "watch": "pkg-utils watch --strict"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.1.1",
     "@reduxjs/toolkit": "^1.9.0",
-    "@sanity/incompatible-plugin": "^1.0.4",
-    "@sanity/ui": "^1.0 || ^2.0",
+    "@sanity/icons": "^2.11.8",
+    "@sanity/ui": "^2.16.29",
     "@sanity/uuid": "^3.0.1",
     "@tanem/react-nprogress": "^5.0.0",
     "copy-to-clipboard": "^3.3.1",
     "date-fns": "^2.27.0",
     "filesize": "^9.0.0",
-    "groq": "^3.0.0",
+    "groq": "^7.0.0",
     "is-hotkey": "^0.2.0",
     "lodash.clonedeep": "^4.5.0",
     "nanoid": "^3.3.3",
@@ -89,18 +78,16 @@
     "@commitlint/config-conventional": "^17.2.0",
     "@sanity/client": "^6.7.0",
     "@sanity/color": "^2.1.20",
-    "@sanity/icons": "^2.0.0",
-    "@sanity/pkg-utils": "^2.4.8",
-    "@sanity/plugin-kit": "^3.1.10",
+    "@sanity/pkg-utils": "^14.3.6",
+    "@sanity/plugin-kit": "^12.2.0",
     "@sanity/semantic-release-preset": "^2.0.2",
     "@types/is-hotkey": "^0.1.7",
     "@types/lodash.clonedeep": "^4.5.9",
     "@types/pluralize": "^0.0.29",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "@types/react-file-icon": "^1.0.1",
     "@types/react-redux": "^7.1.24",
-    "@types/styled-components": "^5.1.7",
     "@typescript-eslint/eslint-plugin": "^5.42.0",
     "@typescript-eslint/parser": "^5.42.0",
     "conventional-changelog-conventionalcommits": "^5.0.0",
@@ -114,30 +101,41 @@
     "lint-staged": "^13.0.3",
     "prettier": "^2.7.1",
     "prettier-plugin-packagejson": "^2.3.0",
-    "react": "^18",
-    "react-dom": "^18",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "rimraf": "^3.0.2",
-    "sanity": "^3.2.0",
+    "sanity": "^7.1.0",
     "standard-version": "^9.5.0",
-    "styled-components": "^5.3.3",
-    "typescript": "^4.8.4"
+    "styled-components": "^6.7.0",
+    "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "@sanity/ui": "^1.0 || ^2.0",
-    "react": "^18",
-    "react-dom": "^18",
-    "sanity": "^3.0.0",
-    "styled-components": "^5.0 || ^6.0"
+    "react": "^19.2.2",
+    "react-dom": "^19.2.2",
+    "sanity": "^6.27.0 || ^7.0.0",
+    "styled-components": "^6.1.15"
   },
   "engines": {
-    "node": ">=14"
+    "node": ">=22.12"
   },
-  "publishConfig": { "access": "public" },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": "./dist/index.js",
+      "./package.json": "./package.json"
+    }
+  },
   "sanityPlugin": {
     "verifyPackage": {
-      "tsc": false
+      "tsc": false,
+      "bannedFiles": false,
+      "oxfmt": false,
+      "oxlint": false,
+      "sanityPackages": false
     }
+  },
+  "inlinedDependencies": {
+    "@sanity/client": "6.7.0",
+    "@sanity/color": "2.2.5"
   }
 }
-
-

@@ -1,6 +1,7 @@
-.eslintrc.js
-commitlint.config.js
+.eslintrc.cjs
+commitlint.config.cjs
+dist
 lib
-lint-staged.config.js
+lint-staged.config.cjs
 package.config.ts
 *.js
